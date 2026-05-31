@@ -199,7 +199,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         field3.put("address", "Quận 7, TP.HCM");
         field3.put("description", "Sân chuẩn thi đấu");
         field3.put("price_per_hour", 400000);
-        field3.put("status", "Maintenance");
+        field3.put("status", "Available");
         field3.put("image_url", "");
         db.insert(TABLE_FIELDS, null, field3);
 
@@ -232,6 +232,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         review2.put("comment", "Sân tốt, giá cả hợp lý nhưng đèn hơi tối vào buổi tối.");
         review2.put("created_at", "2026-03-05 20:15:00");
         db.insert(TABLE_REVIEWS, null, review2);
+
 
         // seed 100+ review
         for(int i = 0; i < 100; i++) {
@@ -332,6 +333,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         pay3.put("payment_method", "E-Wallet");
         pay3.put("payment_status", "FINISH");
         db.insert(TABLE_PAYMENTS, null, pay3);
+
     }
 
     @Override

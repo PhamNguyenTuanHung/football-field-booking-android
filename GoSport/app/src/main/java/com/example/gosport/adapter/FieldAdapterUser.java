@@ -4,112 +4,146 @@ package com.example.gosport.adapter;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.view.*;
-import android.widget.*;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.bumptech.glide.Glide;
 import com.example.gosport.R;
 import com.example.gosport.model.FieldModel;
 import com.example.gosport.user.FieldDetailActivity;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 
-public class FieldAdapterUser extends BaseAdapter {
+public class FieldAdapterUser extends RecyclerView.Adapter<FieldAdapterUser.ViewHolder> {
 
-    Context context;
-    ArrayList<FieldModel> list;
-    ArrayList<FieldModel> originalList;
+    private Context context;
+    private ArrayList<FieldModel> list;
+    private ArrayList<FieldModel> originalList;
 
     public FieldAdapterUser(Context context, ArrayList<FieldModel> list) {
         this.context = context;
-        this.list = new ArrayList<>(list);
+        this.list = list;
         this.originalList = new ArrayList<>(list);
     }
 
-    @Override
-    public int getCount() { return list.size(); }
+    // ================= VIEW HOLDER =================
+    public static class ViewHolder extends RecyclerView.ViewHolder {
 
-    @Override
-    public Object getItem(int position) { return list.get(position); }
+        ImageView img;
+        TextView name, category, price, status, address;
+        ImageButton btnDirection;
+        Button btnBook;
 
-    @Override
-    public long getItemId(int position) {
-        return list.get(position).getFieldId();
+        public ViewHolder(@NonNull View itemView) {
+            super(itemView);
+
+            img = itemView.findViewById(R.id.imgField);
+            name = itemView.findViewById(R.id.txtFieldName);
+            category = itemView.findViewById(R.id.txtCategory);
+            price = itemView.findViewById(R.id.txtPrice);
+            status = itemView.findViewById(R.id.txtStatus);
+            address = itemView.findViewById(R.id.txtAddress);
+            btnDirection = itemView.findViewById(R.id.btnDirection);
+            btnBook = itemView.findViewById(R.id.btnBook);
+        }
     }
 
+    // ================= CREATE VIEW =================
+    @NonNull
     @Override
-    public View getView(int position, View convertView, ViewGroup parent) {
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context)
+                .inflate(R.layout.item_field_user, parent, false);
+        return new ViewHolder(view);
+    }
 
-        if (convertView == null) {
-            convertView = LayoutInflater.from(context)
-                    .inflate(R.layout.item_field_user, parent, false);
-        }
-
-        ImageView img = convertView.findViewById(R.id.imgField);
-        TextView name = convertView.findViewById(R.id.txtFieldName);
-        TextView category = convertView.findViewById(R.id.txtCategory);
-        TextView price = convertView.findViewById(R.id.txtPrice);
-        TextView status = convertView.findViewById(R.id.txtStatus);
-        TextView address = convertView.findViewById(R.id.txtAddress);
-        DecimalFormat formatter = new DecimalFormat("#,###");
-        ImageButton imageBtnDirection  = convertView.findViewById(R.id.btnDirection);
-        Button btnBook = convertView.findViewById(R.id.btnBook);
-
-
+    // ================= BIND DATA =================
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
 
         FieldModel field = list.get(position);
+        DecimalFormat formatter = new DecimalFormat("#,###");
 
-        name.setText(field.getFieldName());
-        category.setText("Loại sân: " + field.getCategoryName());
-        String priceText = formatter.format(field.getPricePerHour());
-        price.setText("Giá: " + priceText + " đ/giờ");
-        status.setText("Trạng thái: " + field.getStatus());
-        address.setText("Địa chỉ: " + field.getAddress());
+        holder.name.setText(field.getFieldName());
+        holder.category.setText("Loại sân: " + field.getCategoryName());
+        holder.price.setText("Giá: " + formatter.format(field.getPricePerHour()) + " đ/giờ");
+        holder.status.setText("Trạng thái: " + field.getStatus());
+        holder.address.setText("Địa chỉ: " + field.getAddress());
+
+        // Load ảnh
         Glide.with(context)
                 .load(new File(field.getImageUrl()))
                 .placeholder(R.drawable.ic_launcher_background)
-                .into(img);
+                .into(holder.img);
 
-        imageBtnDirection.setOnClickListener(v -> {
-
+        // ================= CLICK MAP =================
+        holder.btnDirection.setOnClickListener(v -> {
             Uri uri = Uri.parse("geo:0,0?q=" + Uri.encode(field.getAddress()));
-            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-
-            context.startActivity(intent);
+            context.startActivity(new Intent(Intent.ACTION_VIEW, uri));
         });
 
-        btnBook.setOnClickListener(v->{
-            Intent intent = new Intent(context, FieldDetailActivity.class);
-            intent.putExtra("fieldId", field.getFieldId());
-            intent.putExtra("fieldName", field.getFieldName());
-            intent.putExtra("categoryName", field.getCategoryName());
-            intent.putExtra("address", field.getAddress());
-            intent.putExtra("description", field.getDescription());
-            intent.putExtra("price", field.getPricePerHour());
-            intent.putExtra("status", field.getStatus());
-            intent.putExtra("imageUrl", field.getImageUrl());
-            context.startActivity(intent);
-        });
+        // ================= CLICK BOOK =================
+        holder.btnBook.setOnClickListener(v -> openDetail(field));
 
-        return convertView;
+        // ================= CLICK ITEM =================
+        holder.itemView.setOnClickListener(v -> openDetail(field));
     }
 
-    public void filterByCategory(int categoryId){
+    @Override
+    public int getItemCount() {
+        return list.size();
+    }
+
+    // ================= HELPER =================
+    private void openDetail(FieldModel field) {
+        Intent intent = new Intent(context, FieldDetailActivity.class);
+
+        intent.putExtra("fieldId", field.getFieldId());
+        intent.putExtra("fieldName", field.getFieldName());
+        intent.putExtra("categoryName", field.getCategoryName());
+        intent.putExtra("address", field.getAddress());
+        intent.putExtra("description", field.getDescription());
+        intent.putExtra("price", field.getPricePerHour());
+        intent.putExtra("status", field.getStatus());
+        intent.putExtra("imageUrl", field.getImageUrl());
+
+        context.startActivity(intent);
+    }
+
+    // ================= FILTER =================
+    public void filterByCategory(int categoryId) {
         list.clear();
-        if (categoryId==-1){
+
+        if (categoryId == -1) {
             list.addAll(originalList);
-        }
-        else {
-            for (FieldModel fieldModel:originalList){
-                if (fieldModel.getCategoryId()==categoryId)
-                    list.add(fieldModel);
+        } else {
+            for (FieldModel f : originalList) {
+                if (f.getCategoryId() == categoryId) {
+                    list.add(f);
+                }
             }
         }
+
         notifyDataSetChanged();
     }
-    public void updateData(ArrayList<FieldModel> newList){
-        this.list = newList;
+
+    public void updateData(ArrayList<FieldModel> newList) {
+        this.list.clear();
+        this.list.addAll(newList);
+
+        this.originalList.clear();
+        this.originalList.addAll(newList);
+
         notifyDataSetChanged();
     }
 }

@@ -16,6 +16,8 @@ import android.widget.Spinner;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.gosport.R;
 import com.example.gosport.adapter.FieldAdapterUser;
@@ -24,10 +26,11 @@ import com.example.gosport.model.CategoryModel;
 import com.example.gosport.model.FieldModel;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class FieldListFragment extends Fragment {
 
-    ListView listView;
+    RecyclerView recyclerView;
     Spinner spCategory;
 
     FieldAdapterUser adapter;
@@ -49,7 +52,7 @@ public class FieldListFragment extends Fragment {
 
         View view = inflater.inflate(R.layout.fragment_field_list, container, false);
 
-        listView = view.findViewById(R.id.listViewFields);
+        recyclerView = view.findViewById(R.id.recyclerViewFields);
         spCategory = view.findViewById(R.id.spinnerCategory);
 
         dbHelper = new DatabaseHelper(getContext());
@@ -62,25 +65,25 @@ public class FieldListFragment extends Fragment {
         loadCategories();
         adapter = new FieldAdapterUser(getContext(), fieldList);
 
-        listView.setAdapter(adapter);
-        listView.setOnItemClickListener((parent, view1, position, id) -> {
-
-            FieldModel selectedField = fieldList.get(position);
-
-            Intent intent = new Intent(getActivity(), FieldDetailActivity.class);
-            Log.d("est123","ok");
-
-            intent.putExtra("fieldId", selectedField.getFieldId());
-            intent.putExtra("fieldName", selectedField.getFieldName());
-            intent.putExtra("categoryName", selectedField.getCategoryName());
-            intent.putExtra("address", selectedField.getAddress());
-            intent.putExtra("description", selectedField.getDescription());
-            intent.putExtra("price", selectedField.getPricePerHour());
-            intent.putExtra("status", selectedField.getStatus());
-            intent.putExtra("imageUrl", selectedField.getImageUrl());
-
-            startActivity(intent);
-        });
+        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        recyclerView.setAdapter(adapter);
+//        recyclerView.setOnItemClickListener((parent, view1, position, id) -> {
+//
+//            FieldModel selectedField = fieldList.get(position);
+//
+//            Intent intent = new Intent(getActivity(), FieldDetailActivity.class);
+//
+//            intent.putExtra("fieldId", selectedField.getFieldId());
+//            intent.putExtra("fieldName", selectedField.getFieldName());
+//            intent.putExtra("categoryName", selectedField.getCategoryName());
+//            intent.putExtra("address", selectedField.getAddress());
+//            intent.putExtra("description", selectedField.getDescription());
+//            intent.putExtra("price", selectedField.getPricePerHour());
+//            intent.putExtra("status", selectedField.getStatus());
+//            intent.putExtra("imageUrl", selectedField.getImageUrl());
+//
+//            startActivity(intent);
+//        });
 
         setupSpinner();
 
@@ -168,7 +171,7 @@ public class FieldListFragment extends Fragment {
         }
 
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
-                getContext(),
+                requireContext(),
                 android.R.layout.simple_spinner_item,
                 categoryNames
         );
@@ -177,7 +180,6 @@ public class FieldListFragment extends Fragment {
         spCategory.setAdapter(spinnerAdapter);
 
         spCategory.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
 
